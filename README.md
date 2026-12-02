@@ -73,7 +73,7 @@ Cleaning was moved to pandas after the MySQL import wizard failed to parse the r
 - Whitespace stripped from text fields
 - **Exported with `;` as delimiter** rather than `,`
 
-The delimiter change is the key decision: no field in the dataset contains a semicolon, so switching delimiters removes the ambiguity between "comma inside a product name" and "comma separating columns" at source, rather than relying on the importer's quote handling.
+The delimiter change is the key decision. Commas are common in product names (2,221 rows), while semicolons are rare (6 rows, all one product). pandas automatically quotes those few fields on export, so switching delimiters removes the ambiguity between "comma inside a product name" and "comma separating columns", instead of relying on the import wizard's handling of quotes inside 2,000+ fields.
 
 ### 2. Staging import (`sql/01_import.sql`)
 
@@ -212,7 +212,7 @@ This returned text fragments â€” `"Executive Red"`, `"Black"`, `"Light Blue"` â€
 
 **Root cause:** product names in the raw file contain embedded commas and literal quote characters. The import wizard split those fields on their internal commas instead of treating the quoted field as one value, shifting every subsequent column one position right.
 
-**Resolution:** cleaning moved to pandas, whose parser implements RFC-compliant CSV quoting, and the intermediate file exported with a semicolon delimiter to eliminate the ambiguity at source.
+**Resolution**: cleaning moved to pandas, whose parser implements RFC-compliant CSV quoting, and the intermediate file was exported with a semicolon delimiter, so only 6 fields still need quoting instead of 2,000+.
 
 **Takeaway:** a cast error is a symptom, not a diagnosis. Validating source data against an expected pattern isolates the real problem far faster than re-running the cast and reading a generic message.
 
